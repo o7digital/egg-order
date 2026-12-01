@@ -48,7 +48,8 @@ try{
  result=await invoke(verifyEmail,{challengeId:emailId,code:'000000'},emailHeaders);assert.equal(result.code,401);
  result=await invoke(verifyEmail,{challengeId:emailId,code:emailCode},emailHeaders);assert.equal(result.code,200);assert(!result.body.mustChangePassword);assert.equal((await session({headers:{cookie:cookie(result)}})).email,email);assert.equal(await command('GET','portal:account:'+email),emailCredential,'Email access does not recreate a password');
  result=await invoke(verifyEmail,{challengeId:emailId,code:emailCode},emailHeaders);assert.equal(result.code,401,'Email-only codes are single use');
- r=await invoke(account,{email,password});assert.equal(r.code,401,'Removed passwords cannot sign in');
+ const beforePasswordAttempt=(await mails()).length;
+ r=await invoke(loginSession,{email,password});assert.equal(r.code,401,'Removed passwords cannot sign in');assert.equal(r.body.code,'EMAIL_SIGN_IN_REQUIRED');assert(!r.headers['Set-Cookie'],'Password attempts cannot grant access to an email-only account');assert.equal((await mails()).length,beforePasswordAttempt,'Switching sign-in methods must not send email without a separate request');
  r=await invoke(loginSession,{action:'email-login',email:outsider});assert.equal(r.code,401,'Existing password accounts cannot bypass their password');
  r=await invoke(loginSession,{action:'email-login',email:'unknown@example.invalid'});assert.equal(r.code,401);
  r=await invoke(loginSession,{action:'email-login',email},{origin:'https://attacker.invalid',host:'portal.local'});assert.equal(r.code,403);

@@ -63,6 +63,7 @@ Object.assign(translations, {
  'Show passwords':'Mostrar contraseñas','Hide passwords':'Ocultar contraseñas','Save password and open dashboard':'Guardar contraseña y abrir el panel','Back to sign in':'Volver al inicio de sesión','Choose your password':'Elija su contraseña','Temporary access verified. Set your personal password below.':'Acceso temporal verificado. Configure su contraseña personal abajo.','Passwords do not match.':'Las contraseñas no coinciden.','Saving your password…':'Guardando su contraseña…','Your temporary session expired. Sign in again with the latest temporary password.':'Su sesión temporal venció. Ingrese de nuevo con la última contraseña temporal.'
 });
 Object.assign(translations, {'Sign in with an email code':'Iniciar sesión con un código por correo','Use a password':'Usar una contraseña','Send sign-in code':'Enviar código de acceso','Enter your email address to receive a sign-in code.':'Ingrese su correo electrónico para recibir un código de acceso.'});
+Object.assign(translations, {"This account uses an email code instead of a password. Select Send sign-in code to continue.":"Esta cuenta usa un código por correo en lugar de una contraseña. Seleccione Enviar código de acceso para continuar."});
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([en,es]) => [es,en]));
 function replacePhrases(text, dictionary) {
   const keys = Object.keys(dictionary).sort((a,b) => b.length - a.length);
@@ -167,7 +168,7 @@ $('#loginForm').addEventListener('submit', async event => {
     const data=await api('session',emailAccess?{action:'email-login',email}:{email,password:$('#loginPassword').value});$('#loginPassword').value='';
     if(data.verificationRequired)showEmailCode(data);else if(data.mustChangePassword)showPasswordChange(email);
     else {showSignIn();showAccount(data);$('#loginStatus').textContent='';}
-  } catch(error){$('#loginStatus').textContent=translate(error.message);}
+  } catch(error){if(error.code==='EMAIL_SIGN_IN_REQUIRED'){history.replaceState(null,'','#email-access');setEmailAccess(true);}$('#loginStatus').textContent=translate(error.message);}
   finally{$('#loginSubmit').disabled=false;}
 });
 function verificationFields(auth,backup=false){

@@ -68,7 +68,8 @@ export default async function handler(req,res) {
   if(!stored?.passwordless||stored.mustChangePassword)return res.status(401).json({error:'Email sign-in is not available for this account. Use your password or contact IT.'});
   return await issueAccess(req,res,user,stored.version,false);
  }
- if(!stored||stored.passwordless||!checkPassword(req.body.password,stored)||(stored.mustChangePassword&&temporaryExpired(stored))) {
+ if(stored?.passwordless) return res.status(401).json({code:'EMAIL_SIGN_IN_REQUIRED',error:'This account uses an email code instead of a password. Select Send sign-in code to continue.'});
+ if(!stored||!checkPassword(req.body.password,stored)||(stored.mustChangePassword&&temporaryExpired(stored))) {
   await audit('login_failed',user||{email},access(req));return res.status(401).json({error:'Incorrect email address or password, or temporary password expired.'});
  }
  if(!requiresEmail2fa(user.email)&&!stored.authenticatorId)await audit(stored.mustChangePassword?'temporary_login':'login',user,access(req));
