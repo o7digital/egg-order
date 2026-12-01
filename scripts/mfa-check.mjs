@@ -22,7 +22,8 @@ const resetLimits=async()=>{const bucket=Math.floor(Date.now()/600000);for(const
 try{
  let ready=false;for(let i=0;i<100;i++){try{await command('GET','portal:health');ready=true;break;}catch{await new Promise(r=>setTimeout(r,50));}}assert(ready);
  const password='QA-personal-password';await seed(password);
- let r=await invoke(account,{email,password:'wrong'});assert.equal(r.code,401);assert.equal((await mails()).length,0);
+ let r=await invoke(loginSession,{email,password:'wrong'});assert.equal(r.code,401);assert.equal(r.body.error,'Incorrect email address or password.');assert.equal((await mails()).length,0);
+ r=await invoke(loginSession,{email,password:'wrong'},{'x-portal-language':'es'});assert.equal(r.code,401);assert.equal(r.body.error,'Correo electrónico o contraseña incorrectos.');assert.equal((await mails()).length,0);
  r=await invoke(account,{email,password});assert.equal(r.code,200);assert(r.body.verificationRequired);assert(!cookie(r).includes('artimex_session='));assert.equal(await session({headers:{cookie:cookie(r)}}),null);
  const challenge=r.body.challengeId,headers={cookie:cookie(r)},code=await latestCode();assert.match(code,/^\d{6}$/);
  const raw=JSON.parse(await command('GET','portal:otp:'+challenge));assert(!Object.hasOwn(raw,'code'));assert.equal(raw.digest.length,64);

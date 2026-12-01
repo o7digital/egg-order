@@ -459,6 +459,14 @@
     "en": "Email sign-in is not available for this account. Use your password or contact IT.",
     "es": "El acceso por correo no está disponible para esta cuenta. Use su contraseña o contacte a TI."
   },
+  "Incorrect email address or password.": {
+    "en": "Incorrect email address or password.",
+    "es": "Correo electrónico o contraseña incorrectos."
+  },
+  "Incorrect email address or password, or temporary password expired.": {
+    "en": "Incorrect email address or password.",
+    "es": "Correo electrónico o contraseña incorrectos."
+  },
   "This account uses an email code instead of a password. Select Send sign-in code to continue.": {
     "en": "This account uses an email code instead of a password. Select Send sign-in code to continue.",
     "es": "Esta cuenta usa un código por correo en lugar de una contraseña. Seleccione Enviar código de acceso para continuar."
